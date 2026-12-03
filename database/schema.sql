@@ -148,7 +148,7 @@ CREATE TABLE dbo.StudentFees (
  FeeID int IDENTITY PRIMARY KEY,
  AcademicYearID int NOT NULL REFERENCES dbo.AcademicYears(AcademicYearID),
  ProgrammeLevel nvarchar(20) NOT NULL, FeeType nvarchar(50) NOT NULL,
- Amount decimal(10,2) NOT NULL, Currency char(3) NOT NULL DEFAULT 'GBP',
+ Amount decimal(10,2) NOT NULL, Currency char(3) NOT NULL CONSTRAINT DF_StudentFees_Currency DEFAULT 'SLE',
  DueDate date NOT NULL, Description nvarchar(300) NULL,
  CONSTRAINT UQ_StudentFees_Schedule UNIQUE (AcademicYearID,ProgrammeLevel,FeeType),
  CHECK (Amount > 0), CHECK (ProgrammeLevel IN ('BSc','MSc','PhD','Foundation'))

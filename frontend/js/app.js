@@ -3,10 +3,10 @@ if (!token) location.replace('/index.html');
 const page = document.body.dataset.page;
 const navItems = [
   ['dashboard','Dashboard','▦'],['students','Students','♙'],['courses','Courses','▤'],
-  ['grades','Grades','◈'],['attendance','Attendance','◷'],['library','Library','▥'],['fees','Fees','£'],
+  ['grades','Grades','◈'],['attendance','Attendance','◷'],['library','Library','▥'],['fees','Fees','Le'],
 ];
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const money = value => `£${Number(value || 0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+const money = (value, currency = 'SLE') => `${currency === 'SLE' ? 'Le' : esc(currency)} ${Number(value || 0).toLocaleString('en-SL',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
 const dateText = value => value ? new Date(value).toLocaleDateString('en-GB') : '—';
 const user = JSON.parse(localStorage.getItem('sms_user') || '{}');
 let meta = { departments: [], lecturers: [], years: [] };
@@ -258,7 +258,7 @@ function issueLoan(button) {
 async function loadOverdue() {
   const loans=await api('/library/overdue');
   document.getElementById('libraryTitle').textContent='Overdue loans';
-  document.getElementById('libraryTable').innerHTML=loans.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Student</th><th>Book</th><th>Due</th><th>Days overdue</th><th>Fine</th><th></th></tr></thead><tbody>${loans.map(l=>`<tr><td>${esc(l.StudentName)}<br><code>${esc(l.StudentNumber)}</code></td><td>${esc(l.Title)}</td><td>${dateText(l.DueDate)}</td><td>${l.DaysOverdue}</td><td>${money(l.FineGBP)}</td><td><button class="button small return" data-id="${l.LoanID}">Process return</button></td></tr>`).join('')}</tbody></table></div>`:empty('No overdue loans.');
+  document.getElementById('libraryTable').innerHTML=loans.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Student</th><th>Book</th><th>Due</th><th>Days overdue</th><th>Fine</th><th></th></tr></thead><tbody>${loans.map(l=>`<tr><td>${esc(l.StudentName)}<br><code>${esc(l.StudentNumber)}</code></td><td>${esc(l.Title)}</td><td>${dateText(l.DueDate)}</td><td>${l.DaysOverdue}</td><td>${money(l.FineSLE)}</td><td><button class="button small return" data-id="${l.LoanID}">Process return</button></td></tr>`).join('')}</tbody></table></div>`:empty('No overdue loans.');
   document.querySelectorAll('.return').forEach(button=>button.onclick=()=>handle((async()=>{
     await patch(`/library/loans/${button.dataset.id}/return`);toast('Book returned');await loadOverdue();
   })()));
@@ -273,12 +273,12 @@ async function loadFees() {
   const search=document.getElementById('feeSearch').value.trim();
   if(search.length<2){document.getElementById('feeResults').innerHTML=empty('Enter at least two characters to find a student.');return;}
   const students=await api(`/fees/student-balance?search=${q(search)}`);
-  document.getElementById('feeResults').innerHTML=students.length?students.map(s=>`<section class="card fee-card"><div class="card-head"><h3>${esc(s.StudentName)} <code>${esc(s.StudentNumber)}</code></h3><span class="badge ${s.BalanceOwing>0?'danger':'success'}">${s.BalanceOwing>0?`${money(s.BalanceOwing)} outstanding`:'Fully paid'}</span></div><div class="card-body"><div class="table-wrap"><table class="table"><thead><tr><th>Fee type</th><th>Due</th><th>Paid</th><th>Balance</th><th></th></tr></thead><tbody>${s.fees.map(f=>`<tr><td>${esc(f.FeeType)}</td><td>${money(f.FeeDue)}</td><td>${money(f.AmountPaid)}</td><td><strong>${money(f.Balance)}</strong></td><td>${f.Balance>0?`<button class="button small primary pay" data-student="${s.StudentID}" data-fee="${f.FeeID}" data-balance="${f.Balance}">Record payment</button>`:'Cleared'}</td></tr>`).join('')}</tbody></table></div></div></section>`).join(''):empty('No student fee records match this search.');
+  document.getElementById('feeResults').innerHTML=students.length?students.map(s=>`<section class="card fee-card"><div class="card-head"><h3>${esc(s.StudentName)} <code>${esc(s.StudentNumber)}</code></h3><span class="badge ${s.BalanceOwing>0?'danger':'success'}">${s.BalanceOwing>0?(s.Currency?`${money(s.BalanceOwing,s.Currency)} outstanding`:'Balances shown below'):'Fully paid'}</span></div><div class="card-body"><div class="table-wrap"><table class="table"><thead><tr><th>Fee type</th><th>Due</th><th>Paid</th><th>Balance</th><th></th></tr></thead><tbody>${s.fees.map(f=>`<tr><td>${esc(f.FeeType)}${f.Description?`<br><small>${esc(f.Description)}</small>`:''}</td><td>${money(f.FeeDue,f.Currency)}</td><td>${money(f.AmountPaid,f.Currency)}</td><td><strong>${money(f.Balance,f.Currency)}</strong></td><td>${f.Balance>0?`<button class="button small primary pay" data-student="${s.StudentID}" data-fee="${f.FeeID}" data-balance="${f.Balance}" data-currency="${esc(f.Currency)}">Record payment</button>`:'Cleared'}</td></tr>`).join('')}</tbody></table></div></div></section>`).join(''):empty('No student fee records match this search.');
   document.querySelectorAll('.pay').forEach(button=>button.onclick=()=>recordPayment(button));
 }
 function recordPayment(button) {
   const balance=Number(button.dataset.balance);
-  dialog('Record payment',`<div class="form-grid"><label>Amount (balance ${money(balance)})<input name="amountPaid" type="number" min="0.01" max="${balance}" step="0.01" required value="${balance.toFixed(2)}"></label><label>Payment method<select name="paymentMethod"><option>BankTransfer</option><option>Card</option><option>Bursary</option><option>Scholarship</option><option>Waiver</option><option>Cash</option></select></label></div>`,async form=>{
+  dialog('Record payment',`<div class="form-grid"><label>Amount (balance ${money(balance,button.dataset.currency)})<input name="amountPaid" type="number" min="0.01" max="${balance}" step="0.01" required value="${balance.toFixed(2)}"></label><label>Payment method<select name="paymentMethod"><option>BankTransfer</option><option>Card</option><option>Bursary</option><option>Scholarship</option><option>Waiver</option><option>Cash</option></select></label></div>`,async form=>{
     await post('/fees/payments',{studentId:Number(button.dataset.student),feeId:Number(button.dataset.fee),amountPaid:Number(form.get('amountPaid')),paymentMethod:form.get('paymentMethod')});
     toast('Payment recorded');await loadFees();
   });

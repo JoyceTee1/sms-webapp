@@ -69,11 +69,11 @@ IF NOT EXISTS (SELECT 1 FROM dbo.LibraryBooks WHERE ISBN='978-0-13-597197-1')
  INSERT dbo.LibraryBooks(ISBN,Title,Author,Publisher,PublishedYear,Category,TotalCopies,AvailableCopies,Location)
  VALUES('978-0-13-597197-1','The Pragmatic Programmer','Thomas and Hunt','Addison-Wesley',2019,'Computing',2,2,'A2-SE-001');
 IF NOT EXISTS (SELECT 1 FROM dbo.StudentFees WHERE AcademicYearID=@year AND ProgrammeLevel='MSc' AND FeeType='Tuition')
- INSERT dbo.StudentFees(AcademicYearID,ProgrammeLevel,FeeType,Amount,DueDate)
- VALUES(@year,'MSc','Tuition',9500,'2026-10-01');
+ INSERT dbo.StudentFees(AcademicYearID,ProgrammeLevel,FeeType,Amount,Currency,DueDate,Description)
+ VALUES(@year,'MSc','Tuition',25000,'SLE','2026-10-01','Fictional sample fee in new leones (SLE); replace with your institution''s approved amount.');
 IF NOT EXISTS (SELECT 1 FROM dbo.StudentFees WHERE AcademicYearID=@year AND ProgrammeLevel='MSc' AND FeeType='Registration')
- INSERT dbo.StudentFees(AcademicYearID,ProgrammeLevel,FeeType,Amount,DueDate)
- VALUES(@year,'MSc','Registration',150,'2026-09-07');
+ INSERT dbo.StudentFees(AcademicYearID,ProgrammeLevel,FeeType,Amount,Currency,DueDate,Description)
+ VALUES(@year,'MSc','Registration',500,'SLE','2026-09-07','Fictional sample fee in new leones (SLE); replace with your institution''s approved amount.');
 IF NOT EXISTS (SELECT 1 FROM dbo.StudentFees WHERE AcademicYearID=@year AND ProgrammeLevel='BSc' AND FeeType='Tuition')
- INSERT dbo.StudentFees(AcademicYearID,ProgrammeLevel,FeeType,Amount,DueDate)
- VALUES(@year,'BSc','Tuition',9250,'2026-10-01');
+ INSERT dbo.StudentFees(AcademicYearID,ProgrammeLevel,FeeType,Amount,Currency,DueDate,Description)
+ VALUES(@year,'BSc','Tuition',20000,'SLE','2026-10-01','Fictional sample fee in new leones (SLE); replace with your institution''s approved amount.');

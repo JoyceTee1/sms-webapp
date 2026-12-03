@@ -66,6 +66,7 @@ test('academic workflow, library, fees, and logout', { timeout: 60000 }, async (
     await call('PATCH',`/library/loans/${loanId}/return`);
     const fees = await call('GET',`/fees/student-balance?search=${studentNumber}`);
     const fee = fees[0].fees[0]; assert.ok(fee.Balance > 0);
+    assert.equal(fee.Currency, 'SLE');
     const payment = await call('POST','/fees/payments',{studentId,feeId:fee.FeeID,amountPaid:10,paymentMethod:'Cash'},201);
     paymentId = payment.PaymentID;
     const updatedFees = await call('GET',`/fees/student-balance?search=${studentNumber}`);

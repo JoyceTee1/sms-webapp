@@ -395,7 +395,7 @@ api.get('/library/overdue', asyncRoute(async (req, res) => {
   const pool = await getPool();
   res.json(await rows(pool, `SELECT l.LoanID,s.StudentNumber,s.FirstName+' '+s.LastName AS StudentName,
     b.Title,l.DueDate,DATEDIFF(day,l.DueDate,CAST(sysdatetime() AS date)) AS DaysOverdue,
-    CAST(DATEDIFF(day,l.DueDate,CAST(sysdatetime() AS date))*0.20 AS decimal(8,2)) AS FineGBP
+    CAST(DATEDIFF(day,l.DueDate,CAST(sysdatetime() AS date))*0.20 AS decimal(8,2)) AS FineSLE
     FROM dbo.LibraryLoans l JOIN dbo.Students s ON s.StudentID=l.StudentID
     JOIN dbo.LibraryBooks b ON b.BookID=l.BookID
     WHERE l.ReturnDate IS NULL AND l.DueDate<CAST(sysdatetime() AS date)
@@ -423,7 +423,7 @@ api.get('/fees/student-balance', asyncRoute(async (req, res) => {
   const pool = await getPool();
   const data = await rows(pool, `SELECT s.StudentID,s.StudentNumber,
     s.FirstName+' '+s.LastName AS StudentName,s.ProgrammeLevel,
-    f.FeeID,f.FeeType,f.Amount AS FeeDue,
+    f.FeeID,f.FeeType,f.Amount AS FeeDue,f.Currency,f.Description,
     COALESCE((SELECT SUM(p.AmountPaid) FROM dbo.FeePayments p
       WHERE p.StudentID=s.StudentID AND p.FeeID=f.FeeID),0) AS AmountPaid
     FROM dbo.Students s JOIN dbo.StudentFees f ON f.ProgrammeLevel=s.ProgrammeLevel
@@ -434,9 +434,11 @@ api.get('/fees/student-balance', asyncRoute(async (req, res) => {
   for (const row of data) {
     if (!map.has(row.StudentID)) map.set(row.StudentID, {
       StudentID: row.StudentID, StudentNumber: row.StudentNumber, StudentName: row.StudentName,
-      ProgrammeLevel: row.ProgrammeLevel, BalanceOwing: 0, fees: [] });
+      ProgrammeLevel: row.ProgrammeLevel, Currency: row.Currency, BalanceOwing: 0, fees: [] });
     const student = map.get(row.StudentID);
-    const fee = { FeeID: row.FeeID, FeeType: row.FeeType, FeeDue: Number(row.FeeDue),
+    if (student.Currency !== row.Currency) student.Currency = null;
+    const fee = { FeeID: row.FeeID, FeeType: row.FeeType, Currency: row.Currency,
+      Description: row.Description, FeeDue: Number(row.FeeDue),
       AmountPaid: Number(row.AmountPaid), Balance: Number(row.FeeDue) - Number(row.AmountPaid) };
     student.fees.push(fee);
     student.BalanceOwing += fee.Balance;

@@ -15,6 +15,8 @@ Requires Node.js 20+, SQL Server Express, SQL Server Management Studio or `sqlcm
 
 The schema and seed scripts may be rerun. They do not drop existing records. Do not commit `.env` or `node_modules`.
 
+Fees and overdue library fines are displayed in Sierra Leonean new leones (`SLE`, shown as `Le`). The seeded fee schedules (MSc tuition Le 25,000; MSc registration Le 500; BSc tuition Le 20,000) are fictional examples, not approved rates or GBP conversions. The overdue fine calculation uses an illustrative Le 0.20 per day; set the institutional rate before use. For databases created before this change, run `sqlcmd -S .\SQLEXPRESS -E -C -b -d StudentManagementDB -i database\leones-migration.sql` before starting the app. The migration changes only untouched example GBP rows with no payments; other fee records need manual review.
+
 ## Modules
 
 - Dashboard: live counts, enrolment chart, grade distribution, recent enrolments.
