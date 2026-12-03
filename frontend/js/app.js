@@ -1,9 +1,10 @@
 const token = localStorage.getItem('sms_token');
 if (!token) location.replace('/index.html');
 const page = document.body.dataset.page;
+const feeIcon = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>';
 const navItems = [
   ['dashboard','Dashboard','▦'],['students','Students','♙'],['courses','Courses','▤'],
-  ['grades','Grades','◈'],['attendance','Attendance','◷'],['library','Library','▥'],['fees','Fees','Le'],
+  ['grades','Grades','◈'],['attendance','Attendance','◷'],['library','Library','▥'],['fees','Fees',feeIcon],
 ];
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const money = (value, currency = 'SLE') => `${currency === 'SLE' ? 'Le' : esc(currency)} ${Number(value || 0).toLocaleString('en-SL',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
